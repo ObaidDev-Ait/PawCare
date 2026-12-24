@@ -1,0 +1,25 @@
+{
+  "brandName": "PawCare",
+  "recommendedCommercialName": "NidClair",
+  "avoid": [
+    "Petfinder",
+    "Adopt a Pet",
+    "AdoptAPet",
+    "WeRescue",
+    "Pets Home",
+    "Furry Friend Finder",
+    "Good Dog"
+  ],
+  "domains": [
+    "petfinder.com",
+    "adoptapet.com",
+    "werescue.pet",
+    "gooddog.com"
+  ],
+  "colors": [
+    "#6504b5",
+    "#0070c9",
+    "#1d4ed8",
+    "#2f5bea"
+  ]
+}

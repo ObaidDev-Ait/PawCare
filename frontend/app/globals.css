@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+:root {
+  --color-1: #e6e6e2;
+  --color-2: #121212;
+  --color-3: #2b48e0;
+  --color-4: #f8cc2e;
+  --color-5: #f25c1f;
+  --color-6: #ffffff;
+  --color-7: #d2d2cc;
+  --color-8: #4a4a46;
+}
+
+@theme inline {
+  --color-background: var(--color-1);
+  --color-foreground: var(--color-2);
+  --font-sans: var(--font-host-grotesk);
+  --font-display: var(--font-playpen-sans);
+  --font-script: var(--font-playwrite);
+  --font-mono: var(--font-geist-mono);
+}
+
+body.scrawl-paper {
+  background-color: var(--color-1);
+  color: var(--color-2);
+  font-family: var(--font-host-grotesk), system-ui, -apple-system, sans-serif;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--color-2) 6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--color-2) 6%, transparent) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.m-display {
+  font-family: var(--font-playpen-sans), system-ui, sans-serif;
+  font-weight: 800;
+  line-height: 0.92;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.m-script {
+  font-family: var(--font-playwrite), cursive;
+}
+
+.m-btn {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-2);
+  color: var(--color-6);
+  font-weight: 600;
+  font-size: 15px;
+  overflow: hidden;
+  transition: color 0.25s, background-color 0.25s;
+}
+
+.m-btn:hover {
+  background: var(--color-4);
+  color: var(--color-2);
+}
+
+.m-btn-2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 1.5px solid var(--color-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-2);
+  font-weight: 600;
+  font-size: 15px;
+  transition: background-color 0.25s;
+}
+
+.m-btn-2:hover {
+  background: var(--color-4);
+}
+
+.m-sticker {
+  --m-sticker-shape: polygon(
+    3% 5%, 19% 2%, 35% 4%, 52% 0%, 70% 3%, 88% 1%, 98% 7%,
+    96% 26%, 100% 45%, 97% 63%, 99% 82%, 95% 98%, 75% 96%,
+    55% 100%, 36% 97%, 17% 99%, 2% 96%, 4% 76%, 0% 57%, 3% 38%, 1% 20%
+  );
+  padding: 8px;
+  background: var(--color-6);
+  clip-path: var(--m-sticker-shape);
+}
+
+.m-sticker-inner {
+  clip-path: var(--m-sticker-shape);
+}
+
+.m-tape {
+  display: inline-block;
+  padding: 7px 14px 8px;
+  background: var(--color-6);
+  color: var(--color-2);
+  clip-path: polygon(2% 0, 98% 4%, 100% 50%, 97% 100%, 3% 96%, 0 50%);
+  box-shadow: 0 18px 34px -22px color-mix(in srgb, var(--color-2) 70%, transparent);
+}
+
+/* Pro Sign-In Portal Animations */
+@keyframes floo-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@keyframes floo-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes floo-wave {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(3.3);
+    opacity: 0;
+  }
+}
+
+.floo-signin {
+  position: relative;
+  min-height: calc(100vh - 73px);
+  width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #07080d;
+  color: #fafafa;
+  padding: 2rem 1rem;
+  --tx: 0px;
+  --ty: 0px;
+}
+
+.floo-signin .glow {
+  position: absolute;
+  width: 620px;
+  height: 620px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(2, 238, 255, 0.14) 0%, rgba(127, 160, 255, 0.08) 45%, transparent 72%);
+  transform: translate3d(var(--tx), var(--ty), 0);
+  pointer-events: none;
+}
+
+.floo-signin .rings {
+  position: absolute;
+  width: min(1400px, 160vw);
+  height: min(1400px, 160vw);
+  transform: translate3d(var(--tx), var(--ty), 0);
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.floo-signin .rings .base {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.06);
+  stroke-width: 1.5;
+}
+
+.floo-signin .rings .arc {
+  fill: none;
+  stroke: url(#floo-arc-gradient);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transform-origin: 1000px 1000px;
+  animation: floo-orbit var(--duration, 40s) linear infinite;
+}
+
+.floo-signin .rings .arc.reverse {
+  animation-direction: reverse;
+}
+
+.floo-signin .rings .wave {
+  fill: none;
+  stroke: rgba(2, 238, 255, 0.25);
+  stroke-width: 1.5;
+  transform-origin: 1000px 1000px;
+  animation: floo-wave 7s ease-out infinite;
+}
+
+.floo-signin .rings .wave-b {
+  animation-delay: 3.5s;
+}
+
+.floo-signin .rise {
+  animation: floo-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.floo-signin input:-webkit-autofill,
+.floo-signin input:-webkit-autofill:hover,
+.floo-signin input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px #151824 inset;
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 5000s ease-in-out 0s;
+}

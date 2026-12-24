@@ -1,0 +1,23 @@
+feature,area,priority,original,clone,notes
+Accueil avec présentation et aperçu des animaux disponibles,vitrine,must,yes,yes,implémenté sur app/page.tsx
+Catalogue public filtrable des animaux disponibles,catalogue,must,yes,yes,implémenté sur app/animaux/page.tsx avec filtres espèce et recherche
+Fiche détaillée d'un animal,catalogue,must,yes,yes,implémenté sur app/animaux/[id]/page.tsx
+Soumission publique d'une demande d'adoption,adoption,must,yes,yes,DemandeForm + POST /api/adoptions
+Refus de demande sur un animal déjà adopté (409),adoption,must,yes,yes,vérifié dans AdoptionService.CreerDemandeAsync
+Connexion administrateur par cookie HttpOnly SameSite=Strict,auth,must,yes,yes,AccountController + PasswordHasher + app/login/page.tsx
+Protection serveur des routes admin via [Authorize],auth,must,yes,yes,retourne 401 sans redirection HTML
+CRUD complet des animaux (ajout / modification / suppression),admin,must,yes,yes,AnimalController + app/admin/animaux/page.tsx
+Interdiction de suppression d'un animal ayant des demandes (409),admin,must,yes,yes,AnimalController + DeleteBehavior.Restrict
+Acceptation transactionnelle d'une demande (animal Adopté + refus autres EnAttente),adoption,must,yes,yes,AdoptionService.AccepterAvecResultatAsync + index unique filtré
+Refus d'une demande d'adoption,adoption,must,yes,yes,AdoptionService.RefuserAsync + POST /api/adoptions/{id}/refuser
+Tableau de bord administrateur avec statistiques temps réel,admin,should,yes,yes,HomeController GET /api/stats + app/admin/page.tsx
+Liste et filtrage par statut des demandes d'adoption,admin,should,yes,yes,app/admin/demandes/page.tsx
+Illustrations locales de secours par espèce (zéro lien cassé),ui,should,yes,yes,6 SVG dans frontend/public/animals/
+Proxy Next.js /api/* vers ASP.NET Core (origine unique sans CORS ni JWT),architecture,could,yes,yes,next.config.ts rewrites()
+Gestion médicale complète (vaccins et suivi vétérinaire),medical,could,no,skip,facultatif hors périmètre MVP
+Notifications SMS et fonctions IA,notifications,could,no,skip,hors périmètre selon section 1 du cahier des charges
+Filtres gratuits par tranche d'âge et sexe sans paywall,catalogue,should,no,yes,ajouté sur app/animaux/page.tsx suite à replica-entrepreneur
+Publication vérifiée réservée aux responsables authentifiés (anti-arnaque),auth,must,no,yes,garanti par [Authorize] sur AnimalController
+Statut temps réel garantissant zéro annonce fantôme après adoption,adoption,must,no,yes,garanti par AdoptionService + index unique filtré
+Notification email automatique lors d'acceptation ou refus de candidature,notifications,should,no,no,planifié v2 suite à replica-entrepreneur (9 avis sans réponse)
+Suivi public de candidature par référence de demande,adoption,could,no,no,planifié v2 suite à replica-entrepreneur
