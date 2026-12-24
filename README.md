@@ -1,57 +1,220 @@
-# PawCare — Gestion et adoption d'animaux abandonnés
-
-Application web complète construite avec **ASP.NET Core 10 Web API (C#)**, **Entity Framework Core + SQL Server** et **Next.js 16 (App Router, TypeScript, Tailwind CSS)**.
-
-## Architecture
-
+<div align="center">
+<h1>🐾 PawCare</h1>
+  <p><strong>A Web Platform for Managing and Adopting Abandoned Animals</strong></p>
+<p>
+    <img src="https://img.shields.io/badge/Status-In_Development-orange?style=for-the-badge" alt="Status: In Development" />
+    <a href="https://dotnet.microsoft.com">
+      <img src="https://img.shields.io/badge/.NET-10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white" alt=".NET 10" />
+    </a>
+    <a href="https://nextjs.org">
+      <img src="https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js 16" />
+    </a>
+    <a href="https://www.typescriptlang.org/">
+      <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+    </a>
+    <a href="https://tailwindcss.com">
+      <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+    </a>
+    <a href="https://www.microsoft.com/sql-server">
+      <img src="https://img.shields.io/badge/SQL_Server-CC2927?style=for-the-badge" alt="SQL Server" />
+    </a>
+  </p>
+<p>
+    <a href="#-getting-started">Getting Started</a> •
+    <a href="#-features">Features</a> •
+    <a href="#-tech-stack">Tech Stack</a> •
+    <a href="#-api-reference">API</a> •
+    <a href="#-team">Team</a>
+  </p>
+</div>
+---
+📖 Overview
+PawCare helps shelters manage abandoned animals and find them a new home. Visitors browse the available animals and send an adoption request. Administrators manage the catalogue, review the requests and follow the activity from a dashboard.
+The project is built around one complete scenario:
+> An administrator adds a dog → a visitor views its profile → the visitor requests adoption → the administrator accepts → the animal becomes **Adopted**.
+---
+📋 Table of Contents
+Overview
+Features
+Tech Stack
+Architecture
+Project Structure
+Database
+API Reference
+Getting Started
+Prerequisites
+Installation
+Configuration
+Contributing
+Roadmap
+Team
+License
+---
+✨ Features
+Category	Highlights
+🐶 Animal Catalogue	Browse the available animals and open a detailed profile for each one.
+📝 Adoption Requests	Send a request directly from an animal's profile.
+🛠 Animal Management	Add, edit and delete animals (administrators only).
+✅ Request Management	Accept or refuse adoption requests.
+🔒 Single Adoption Rule	An animal can only be adopted once. Accepting a request refuses the other pending ones.
+📊 Dashboard	Number of available animals, adopted animals and pending requests.
+🔑 Admin Login	Cookie authentication protects the administration area.
+📱 Responsive Design	Layout adapted to desktop, tablet and mobile.
+---
+🛠 Tech Stack
+Backend
+ASP.NET Core Web API (.NET 10): REST API written in C#
+Entity Framework Core: Data access and migrations
+SQL Server: Relational database
+Frontend
+Next.js 16: React framework with the App Router
+TypeScript: Type-safe code
+Tailwind CSS: Utility-first responsive styling
+---
+🧭 Architecture
+```mermaid
+flowchart LR
+    A[Browser] --> B["Next.js<br/>localhost:3000"]
+    B -->|"proxy /api/*"| C["ASP.NET Core API<br/>localhost:5000"]
+    C -->|EF Core| D[(SQL Server)]
 ```
-Navigateur ──▶ Next.js 16 (localhost:3000) ──[rewrite /api/*]──▶ ASP.NET Core 10 API (localhost:5000) ──▶ SQL Server (PawCareDb)
+The browser only talks to Next.js, which forwards every `/api` call to the backend. This avoids CORS configuration and lets a simple cookie handle authentication.
+---
+📂 Project Structure
+```text
+PawCare/
+├── backend/
+│   └── PawCare.Api/
+│       ├── Controllers/      # Animal, Adoption, Account and Home (stats)
+│       ├── Models/           # Animal, DemandeAdoption, Administrateur
+│       ├── Dtos/             # Data exchanged with the frontend
+│       ├── Services/         # AdoptionService (business rules)
+│       ├── Data/             # ApplicationDbContext, DbSeeder
+│       └── Program.cs
+└── frontend/
+    ├── app/                  # Pages: home, animaux, login, admin
+    ├── components/           # Navbar, AnimalCard, AnimalForm, DemandeForm
+    ├── lib/                  # API client and shared types
+    └── next.config.ts        # Proxy to the backend
 ```
-
-Une seule origine exposée au navigateur via le proxy Next.js (`/api/:path*`), permettant l'authentification administrateur par cookie `HttpOnly` + `SameSite=Strict` sans CORS ni JWT.
-
-## Structure du projet
-
-- `backend/PawCare.Api/` — API REST (.NET 10), modèles EF Core, `ApplicationDbContext`, `AdoptionService`, `DbSeeder`, contrôleurs sécurisés (`[Authorize]`).
-- `frontend/` — Interface visiteur et espace administrateur Next.js 16 (`app/`, `components/`, `lib/`).
-
-## Prérequis & Base de données
-
-- [.NET 10 SDK](https://dotnet.microsoft.com/)
-- Node.js 20+
-- SQL Server (la chaîne de connexion dans `backend/PawCare.Api/appsettings.json` pointe sur `Server=.;Database=PawCareDb;Trusted_Connection=True;TrustServerCertificate=True`; adaptez `Server=.\\SQLEXPRESS` si votre instance locale utilise SQL Server Express).
-
-## Lancement
-
-### 1. Backend (.NET 10)
-
-```powershell
-cd backend/PawCare.Api
-dotnet ef database update
-dotnet run
+---
+🗃 Database
+```mermaid
+erDiagram
+    Animal ||--o{ DemandeAdoption : receives
+    Animal {
+        int Id PK
+        string Nom
+        string Espece
+        string Race
+        int Age
+        string Sexe
+        string Description
+        string Photo
+        string Statut
+    }
+    DemandeAdoption {
+        int Id PK
+        int AnimalId FK
+        string NomAdoptant
+        string Email
+        string Telephone
+        datetime DateDemande
+        string Statut
+    }
+    Administrateur {
+        int Id PK
+        string NomUtilisateur
+        string MotDePasseHash
+    }
 ```
-
-L'API démarre sur `http://localhost:5000`, applique les migrations si nécessaire et initialise la base (`DbSeeder`) avec :
-- Un jeu de 6 animaux de démonstration et 2 demandes initiales.
-- Un compte administrateur par défaut :
-  - **Utilisateur** : `admin`
-  - **Mot de passe** : `PawCare2026!` *(haché en base via `PasswordHasher<Administrateur>`)*
-
-### 2. Frontend (Next.js 16)
-
-Dans un second terminal :
-
-```powershell
-cd frontend
-npm install
-npm run dev
+---
+🔌 API Reference
+Method	Route	Access
+`GET`	`/api/animals?statut=Disponible`	Public
+`GET`	`/api/animals/{id}`	Public
+`POST`	`/api/animals`	Admin
+`PUT` / `DELETE`	`/api/animals/{id}`	Admin
+`POST`	`/api/adoptions`	Public
+`GET`	`/api/adoptions`	Admin
+`POST`	`/api/adoptions/{id}/accepter`	Admin
+`POST`	`/api/adoptions/{id}/refuser`	Admin
+`POST`	`/api/account/login`	Public
+`POST`	`/api/account/logout`	Public
+`GET`	`/api/stats`	Admin
+---
+🚀 Getting Started
+Prerequisites
+.NET SDK 10
+Node.js `v20.9` or higher
+SQL Server Express
+EF Core tools: `dotnet tool install --global dotnet-ef --version "10.*"`
+Installation
+Clone the repository
+```bash
+   git clone https://github.com/ObaidDev-Ait/PawCare.git
+   cd PawCare
+   ```
+Set the connection string (see Configuration)
+Create the database and start the API
+```bash
+   cd backend/PawCare.Api
+   dotnet ef database update
+   dotnet run
+   ```
+Start the frontend in a second terminal, from the `PawCare` folder
+```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+Open http://localhost:3000
+---
+⚙ Configuration
+The API reads its connection string from `backend/PawCare.Api/appsettings.json`:
+```json
+{
+  "ConnectionStrings": {
+    "Default": "Server=.\\SQLEXPRESS;Database=PawCareDb;Trusted_Connection=True;TrustServerCertificate=True"
+  }
+}
 ```
-
-Ouvrez `http://localhost:3000`.
-
-## Règles métier garanties côté serveur
-
-1. **Un animal ne peut être adopté qu'une seule fois** : vérification dans `AdoptionService` + index unique filtré `[Statut] = 'Acceptee'` sur `AnimalId`.
-2. **Accepter une demande refuse automatiquement les autres demandes en attente** pour le même animal dans une transaction `SaveChangesAsync`.
-3. **Aucune nouvelle demande sur un animal déjà adopté** (`409 Conflict`).
-4. **Impossible de supprimer un animal ayant des demandes d'adoption** (`AnimalController` + `DeleteBehavior.Restrict`, `409 Conflict`).
+> 💡 **Note**: Change `Server` to match your SQL Server instance. Never commit a password: if your connection string contains one, store it with `dotnet user-secrets`.
+---
+🤝 Contributing
+Create a branch from `main`
+```bash
+   git checkout -b feature/your-feature
+   ```
+Commit and push your work
+```bash
+   git add .
+   git commit -m "Add your feature"
+   git push -u origin feature/your-feature
+   ```
+Open a Pull Request to `main` and wait for one approval before merging
+---
+🌍 Roadmap
+Version 1
+[ ] Database and models
+[ ] Animal catalogue and management
+[ ] Adoption requests
+[ ] Admin login and dashboard
+Later
+[ ] 🔍 Search and filters
+[ ] 🩺 Medical records
+[ ] 🔔 Notifications
+---
+👥 Team
+Member	Role	Responsibility
+Obaid Ait Mattou (@ObaidDev-Ait)	Project Manager	Coordination and code review 
+Lina Belarbi 	Developer	dashboard Builder 
+Imane Benaddi 	Developer	Architect Builder and handle idea  
+🌐 Portfolio: obaid-portfolio.vercel.app
+✉️ Email: rebelestoobaid@gmail.com
+---
+📄 License
+Distributed under the MIT License. See `LICENSE` for more information.
+<div align="center">
+  <p>Crafted with ❤️ by the PawCare team</p>
+</div>
